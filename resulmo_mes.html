@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo Mês</title>
+</head>
+<body>
+    <input type="date" id="dia" required onchange="buscarGanhos()">
+    <main>
+
+    </main>
+    <script>
+        const urlApi = 'https://projeto-ganhos.vercel.app/api/ganhos';
+        let dataReferencia = new Date();
+        document.getElementById('dia').value = dataReferencia.toISOString().split('T')[0];
+        let todosOsGanhos = [];
+        window.addEventListener('load', buscarGanhos);
+
+        async function buscarGanhos() {
+            try 
+            {
+                dataReferencia = new Date(document.getElementById('dia').value);
+                const resposta = await fetch(urlApi);
+                if (!resposta.ok) throw new Error('Erro ao buscar dados');
+                todosOsGanhos = await resposta.json();
+
+                const ganhosDoMes = todosOsGanhos.filter(ganho => 
+                    new Date(ganho.dia).getMonth() === dataReferencia.getMonth() && 
+                    new Date(ganho.dia).getFullYear() === dataReferencia.getFullYear()
+                );
+
+                const totais = ganhosDoMes.reduce((acc, ganho) => {
+                    acc.uber += parseFloat(ganho.uber || 0);
+                    acc.noventa_nove += parseFloat(ganho.noventa_nove || 0);
+                    acc.indrive += parseFloat(ganho.indrive || 0);
+                    acc.outros += parseFloat(ganho.outros || 0);
+                    acc.kms_rodados += parseFloat(ganho.kms_rodados || 0);
+                    acc.valor_combustivel += parseFloat(ganho.valor_combustivel || 0);
+                    acc.quantidade_litros += parseFloat(ganho.quantidade_litros || 0);
+                    acc.total_dia += parseFloat(ganho.total_dia || 0);
+                    return acc;
+                }, { uber: 0, noventa_nove: 0, indrive: 0, outros: 0, kms_rodados: 0, valor_combustivel: 0, quantidade_litros: 0, total_dia: 0 });
+
+                const htmlCards = ganhosDoMes.map(ganho => `
+                    <div class="ganho-card" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                        <p><strong>Data:</strong> ${new Date(ganho.dia).toLocaleDateString('pt-BR', { timeZone: 'UTC' })} (ID: ${ganho.id})</p>
+                        <p><strong>Faturamento:</strong><br>
+                            • Uber: R$ ${parseFloat(ganho.uber).toFixed(2)}<br>
+                            • 99: R$ ${parseFloat(ganho.noventa_nove).toFixed(2)}<br>
+                            • InDrive: R$ ${parseFloat(ganho.indrive).toFixed(2)}<br>
+                            • Outros: R$ ${parseFloat(ganho.outros).toFixed(2)}<br>
+                            <strong>Total do Dia:</strong> R$ ${parseFloat(ganho.total_dia).toFixed(2)}
+                        </p>
+                        <p><strong>Desempenho:</strong><br>
+                            • KMs Rodados: ${ganho.kms_rodados} km
+                        </p>
+                        <p><strong>Combustível:</strong><br>
+                            • Valor por Litro: R$ ${parseFloat(ganho.valor_litro).toFixed(3)}<br>
+                            • Quantidade: ${ganho.quantidade_litros} L<br>
+                            • Total Gasto: R$ ${parseFloat(ganho.valor_combustivel).toFixed(2)}
+                        </p>
+                        ${ganho.obs ? `<p><strong>Obs:</strong> ${ganho.obs}</p>` : ''}
+                    </div>
+                `).join('');
+
+                const htmlResumo = `
+                    <div class="resumo-mes" style="background-color: #f0f0f0; border: 2px solid #333; padding: 15px; margin-top: 20px; border-radius: 5px;">
+                        <h3>Soma Total do Mês</h3>
+                        <p>
+                            <strong>uber mes:</strong> R$ ${totais.uber.toFixed(2)}<br>
+                            <strong>99 mes:</strong> R$ ${totais.noventa_nove.toFixed(2)}<br>
+                            <strong>indrive mes:</strong> R$ ${totais.indrive.toFixed(2)}<br>
+                            <strong>outros mes:</strong> R$ ${totais.outros.toFixed(2)}<br>
+                            <strong>faturamento total mes:</strong> R$ ${totais.total_dia.toFixed(2)}<br>
+                            <strong>kms mes:</strong> ${totais.kms_rodados.toFixed(1)} km<br>
+                            <strong>combustivel total mes:</strong> R$ ${totais.valor_combustivel.toFixed(2)}<br>
+                            <strong>litros total mes:</strong> ${totais.quantidade_litros.toFixed(2)} L
+                        </p>
+                    </div>
+                `;
+
+                document.querySelector('main').innerHTML = htmlCards + htmlResumo;
+
+            } catch (erro) {
+                console.error(erro);
+            }
+        }
+
+    </script>
+</body>
+</html>
