@@ -6,9 +6,68 @@
     <title>Resumo Mês</title>
 </head>
 <body>
-    <input type="date" id="dia" required onchange="buscarGanhos()">
-    <main>
+    <style>
+        input[type="date"] {
+            appearance: none;
+            -webkit-appearance: none;
+            
+            background-color: #f8fafc;
+            color: #334155;
+            
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            max-width: 300px;
+            
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
 
+        input[type="date"]:hover {
+            border-color: #94a3b8;
+            background-color: #f1f5f9;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #6366f1; 
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15); 
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://w3.org" width="16" height="16" fill="%236366f1" class="bi bi-calendar-event" viewBox="0 0 16 16"><path d="M11 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>');
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            background-color: #e0e7ff;
+        }
+
+        body {background-color: #22242A; font-family: Arial, sans-serif; margin: 15px; color: #fff; }
+        main {display: flex; flex-wrap: wrap; gap: 10px;justify-content: center; align-items: center; }
+        section {max-width: 25vw; margin-top: 20px; text-align: center; min-height: 30vh; margin: 0 auto 25px; background-color: #22242A; border: 1px solid #fff; padding: 10px; border-radius: 5px;}
+        .ganho-card{
+            height: 50vh;
+            width: 20vw;
+        }
+    </style>
+    <input 
+        type="date" 
+        id="dia" 
+        required 
+        onchange="buscarGanhos()"
+        >
+    <section></section>
+    <main>
     </main>
     <script>
         const urlApi = 'https://projeto-ganhos.vercel.app/api/ganhos';
@@ -65,7 +124,7 @@
                 `).join('');
 
                 const htmlResumo = `
-                    <div class="resumo-mes" style="background-color: #f0f0f0; border: 2px solid #333; padding: 15px; margin-top: 20px; border-radius: 5px;">
+                    <div class="resumo-mes" style="background-color: #222328; border: 1px solid #fff; padding: 15px; border-radius: 16px;">
                         <h3>Soma Total do Mês</h3>
                         <p>
                             <strong>uber mes:</strong> R$ ${totais.uber.toFixed(2)}<br>
@@ -80,7 +139,8 @@
                     </div>
                 `;
 
-                document.querySelector('main').innerHTML = htmlCards + htmlResumo;
+                document.querySelector('main').innerHTML += htmlCards;
+                document.querySelector('section').innerHTML = htmlResumo;
 
             } catch (erro) {
                 console.error(erro);
