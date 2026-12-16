@@ -445,7 +445,7 @@
                     <td>${formatarMoeda(item.noventa_nove)}</td>
                     <td>${formatarMoeda(item.indrive)}</td>
                     <td>${formatarMoeda(item.outros)}</td>
-                    <td>${item.kms_rodados} / ${item.horas_trabalhadas}h</td>
+                    <td>${item.kms_rodados} / ${item.horas_trabalhadas || 0}h</td>
                     <td>${formatarMoeda(item.valor_combustivel)}</td>
                     <td>${formatarMoeda(item.valor_litro)}</td>
                     <td>${item.quantidade_litros} / ${parseFloat(rendimento_carro).toFixed(2)} kms por litro</td>

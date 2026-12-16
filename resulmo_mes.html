@@ -114,12 +114,12 @@
                             <strong>Total do Dia:</strong> R$ ${parseFloat(ganho.total_dia).toFixed(2)}
                         </p>
                         <p><strong>Desempenho:</strong><br>
-                            • KMs Rodados: ${ganho.kms_rodados} km <br>
-                            • Horas Trabalhadas: ${ganho.horas_trabalhadas} h
+                            • KMs Rodados: ${ganho.kms_rodados || 0} km <br>
+                            • Horas Trabalhadas: ${ganho.horas_trabalhadas || 0} h
                         </p>
                         <p><strong>Combustível:</strong><br>
                             • Valor por Litro: R$ ${parseFloat(ganho.valor_litro).toFixed(3)}<br>
-                            • Quantidade: ${ganho.quantidade_litros} L<br>
+                            • Quantidade: ${ganho.quantidade_litros || 0} L<br>
                             • Total Gasto: R$ ${parseFloat(ganho.valor_combustivel).toFixed(2)}
                         </p>
                         ${ganho.obs ? `<p><strong>Obs:</strong> ${ganho.obs}</p>` : ''}
