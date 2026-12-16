@@ -280,6 +280,7 @@
                 <div class="form-group"><label>Preço litro (R$):</label><input type="number" id="valor_litro" step="0.001" value="0.000" data-calculo></div>
                 <div class="form-group"><label>Quantidade litros:</label><input type="number" id="quantidade_litros" step="0.01" value="0.00" data-calculo></div>
                 <div class="form-group"><label>Valor Gas:</label><input type="number" id="valor_gas" step="0.01" value="0.00" data-calculo></div>
+                <div class="form-group"><label>Horas Trabalhadas:</label><input type="number" id="horas_trabalhadas" step="0.01" value="0.00" data-calculo></div>
                 <div class="form-group"><label>Total líquido (R$) / Total:</label><input type="number" id="total_dia" step="0.01" readonly></div>
                 <div class="form-group"><label>Obs:</label><input type="text" id="obs"></div>
                 
@@ -414,6 +415,7 @@
                 somaOutros = somaOutros + Number(i.outros || 0);
                 somaBruto = somaBruto + Number(i.total_dia || 0) + Number(i.valor_combustivel || 0);
                 kms = kms + Number(i.kms_rodados || 0);
+                horas_trabalhadas = horas_trabalhadas + Number(i.horas_trabalhadas || 0);
                 quantidade_litros_sem = quantidade_litros_sem + Number(i.quantidade_litros || 0);
                 combustivel = combustivel + Number(i.valor_combustivel || 0);
             });
@@ -443,7 +445,7 @@
                     <td>${formatarMoeda(item.noventa_nove)}</td>
                     <td>${formatarMoeda(item.indrive)}</td>
                     <td>${formatarMoeda(item.outros)}</td>
-                    <td>${item.kms_rodados}</td>
+                    <td>${item.kms_rodados} / ${item.horas_trabalhadas}h</td>
                     <td>${formatarMoeda(item.valor_combustivel)}</td>
                     <td>${formatarMoeda(item.valor_litro)}</td>
                     <td>${item.quantidade_litros} / ${parseFloat(rendimento_carro).toFixed(2)} kms por litro</td>
@@ -561,6 +563,7 @@
                 kms_rodados: pegarNumero('kms_rodados'),
                 valor_litro: pegarNumero('valor_litro'),
                 quantidade_litros: pegarNumero('quantidade_litros'),
+                horas_trabalhadas: pegarNumero('horas_trabalhadas'),
                 valor_combustivel: (pegarNumero('valor_litro') * pegarNumero('quantidade_litros')).toFixed(2),
                 total_dia: pegarNumero('total_dia'),
                 obs: document.getElementById('obs').value

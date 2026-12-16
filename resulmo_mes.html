@@ -96,11 +96,12 @@
                     acc.indrive += parseFloat(ganho.indrive || 0);
                     acc.outros += parseFloat(ganho.outros || 0);
                     acc.kms_rodados += parseFloat(ganho.kms_rodados || 0);
+                    acc.horas_trabalhadas += parseFloat(ganho.horas_trabalhadas || 0);
                     acc.valor_combustivel += parseFloat(ganho.valor_combustivel || 0);
                     acc.quantidade_litros += parseFloat(ganho.quantidade_litros || 0);
                     acc.total_dia += parseFloat(ganho.total_dia || 0);
                     return acc;
-                }, { uber: 0, noventa_nove: 0, indrive: 0, outros: 0, kms_rodados: 0, valor_combustivel: 0, quantidade_litros: 0, total_dia: 0 });
+                }, { uber: 0, noventa_nove: 0, indrive: 0, outros: 0, kms_rodados: 0, horas_trabalhadas: 0, valor_combustivel: 0, quantidade_litros: 0, total_dia: 0 });
 
                 const htmlCards = ganhosDoMes.map(ganho => `
                     <div class="ganho-card" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
@@ -113,7 +114,8 @@
                             <strong>Total do Dia:</strong> R$ ${parseFloat(ganho.total_dia).toFixed(2)}
                         </p>
                         <p><strong>Desempenho:</strong><br>
-                            • KMs Rodados: ${ganho.kms_rodados} km
+                            • KMs Rodados: ${ganho.kms_rodados} km <br>
+                            • Horas Trabalhadas: ${ganho.horas_trabalhadas} h
                         </p>
                         <p><strong>Combustível:</strong><br>
                             • Valor por Litro: R$ ${parseFloat(ganho.valor_litro).toFixed(3)}<br>
@@ -134,6 +136,7 @@
                             <strong>outros mes:</strong> R$ ${totais.outros.toFixed(2)}<br>
                             <strong>faturamento total mes:</strong> R$ ${totais.total_dia.toFixed(2)}<br>
                             <strong>kms mes:</strong> ${totais.kms_rodados.toFixed(1)} km<br>
+                            <strong>horas trabalhadas mes:</strong> ${totais.horas_trabalhadas.toFixed(1)} h<br>
                             <strong>combustivel total mes:</strong> R$ ${totais.valor_combustivel.toFixed(2)}<br>
                             <strong>litros total mes:</strong> ${totais.quantidade_litros.toFixed(2)} L
                         </p>

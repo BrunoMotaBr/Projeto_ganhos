@@ -41,6 +41,7 @@ module.exports = async (req, res) => {
                 valor_combustivel = 0,
                 valor_litro = 0,
                 quantidade_litros = 0,
+                horas_trabalhadas = 0,
                 total_dia = 0,
                 obs = ""
             } = req.body;
@@ -62,6 +63,7 @@ module.exports = async (req, res) => {
                     valor_combustivel,
                     valor_litro,
                     quantidade_litros,
+                    horas_trabalhadas,
                     total_dia,
                     obs
                 )
@@ -79,6 +81,7 @@ module.exports = async (req, res) => {
                 valor_combustivel,
                 valor_litro,
                 quantidade_litros,
+                horas_trabalhadas,
                 total_dia,
                 obs || ""
             ];
