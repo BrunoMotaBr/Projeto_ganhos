@@ -57,7 +57,7 @@
         main {display: flex; flex-wrap: wrap; gap: 10px;justify-content: center; align-items: center; }
         section {max-width: 350px; margin: 80px 0; text-align: center; min-height: 30vh; margin: 0 auto 25px; background-color: #22242A; border: 1px solid #fff; padding: 10px; border-radius: 5px;}
         .ganho-card{
-            height: 350px;
+            height: 400px;
             width: 275px;
         }
     </style>
@@ -81,7 +81,7 @@
             try 
             {
                 dataReferencia = new Date(document.getElementById('dia').value);
-                const resposta = await fetch(urlApi);
+                const resposta = await fetch(urlApi, { headers: { 'x-api-key': localStorage.getItem('apiKey') }});
                 if (!resposta.ok) throw new Error('Erro ao buscar dados');
                 todosOsGanhos = await resposta.json();
 
@@ -130,15 +130,16 @@
                     <div class="resumo-mes" style="background-color: #222328; border: 1px solid #fff; padding: 15px; border-radius: 16px;">
                         <h3>Soma Total do Mês</h3>
                         <p>
-                            <strong>uber mes:</strong> R$ ${totais.uber.toFixed(2)}<br>
+                            <strong>Uber mes:</strong> R$ ${totais.uber.toFixed(2)}<br>
                             <strong>99 mes:</strong> R$ ${totais.noventa_nove.toFixed(2)}<br>
-                            <strong>indrive mes:</strong> R$ ${totais.indrive.toFixed(2)}<br>
-                            <strong>outros mes:</strong> R$ ${totais.outros.toFixed(2)}<br>
-                            <strong>faturamento total mes:</strong> R$ ${totais.total_dia.toFixed(2)}<br>
-                            <strong>kms mes:</strong> ${totais.kms_rodados.toFixed(1)} km<br>
-                            <strong>horas trabalhadas mes:</strong> ${totais.horas_trabalhadas.toFixed(1)} h<br>
-                            <strong>combustivel total mes:</strong> R$ ${totais.valor_combustivel.toFixed(2)}<br>
-                            <strong>litros total mes:</strong> ${totais.quantidade_litros.toFixed(2)} L
+                            <strong>InDrive mes:</strong> R$ ${totais.indrive.toFixed(2)}<br>
+                            <strong>Outros mes:</strong> R$ ${totais.outros.toFixed(2)}<br>
+                            <strong>Faturamento total mes:</strong> R$ ${totais.total_dia.toFixed(2)}<br>
+                            <strong>KMs mes:</strong> ${totais.kms_rodados.toFixed(1)} km<br>
+                            <strong>Horas trabalhadas mes:</strong> ${totais.horas_trabalhadas.toFixed(1)} h<br>
+                            <strong>Combustível total mes:</strong> R$ ${totais.valor_combustivel.toFixed(2)}<br>
+                            <strong>Litros total mes:</strong> ${totais.quantidade_litros.toFixed(2)} L<br>
+                            <strong>Rendimento médio do carro:</strong> ${(totais.kms_rodados / totais.quantidade_litros).toFixed(2)} Km/L<br>
                         </p>
                     </div>
                 `;

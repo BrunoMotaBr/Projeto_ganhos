@@ -1,4 +1,5 @@
 const { Pool } = require('pg');
+const {Senha} = "bruno@123";
 
 const headersCors = {
     'Access-Control-Allow-Origin': '*',
@@ -20,6 +21,13 @@ module.exports = async (req, res) => {
 
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
+    }
+    const senhaEnviada = req.headers['x-api-key'];
+
+    if (senhaEnviada !== Senha) {
+        return res.status(401).json({
+            error: 'Acesso não autorizado. Senha incorreta.'
+        });
     }
     try {
         if (req.method === 'GET') {

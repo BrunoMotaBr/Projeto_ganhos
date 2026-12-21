@@ -219,7 +219,7 @@
     <div class="btn-container">
         <button onclick="buscarGanhos()">Atualizar</button>
         <button class="btn-success" onclick="abrirModal()">Adicionar</button>
-        <a class="btn-success" href="resulmo_mes.html" target="_blank">Resulmo mês</a>
+        <button class="btn-success" onclick="window.open('resulmo_mes.html')">Resulmo mês</button>
     </div>
 
     <div id="mensagem-erro" class="erro"></div>
@@ -258,7 +258,7 @@
             </thead>
             <tbody id="tabela-corpo">
                 <tr>
-                    <td colspan="12" style="text-align: center;">Buscando dados...</td>
+                    <td colspan="13" style="text-align: center;">Buscando dados...</td>
                 </tr>
             </tbody>
         </table>
@@ -370,7 +370,6 @@
                         
                     }
                 });
-                console.log('Função de edição ainda não implementada para o ID:', editId);
             }
         }
 
@@ -385,14 +384,14 @@
             containerErro.innerText = '';
 
             try {
-                const resposta = await fetch(urlApi);
+                const resposta = await fetchComSenha(urlApi);
                 if (!resposta.ok) throw new Error('Erro ao buscar dados');
                 todosOsGanhos = await resposta.json();
                 renderizarSemana();
             } catch (erro) {
                 console.error(erro);
                 containerErro.innerText = 'Não foi possível carregar os dados.';
-                corpoTabela.innerHTML = '<tr><td colspan="11" style="text-align:center">Erro ao carregar dados.</td></tr>';
+                corpoTabela.innerHTML = '<tr><td colspan="13" style="text-align:center">Erro ao carregar dados.</td></tr>';
             }
         }
 
@@ -449,7 +448,7 @@
             
             corpoTabela.innerHTML = '';
             if (filtrados.length === 0) {
-                corpoTabela.innerHTML = '<tr><td colspan="11" style="text-align:center">Nenhum registro encontrado nesta semana.</td></tr>';
+                corpoTabela.innerHTML = '<tr><td colspan="13" style="text-align:center">Nenhum registro encontrado nesta semana.</td></tr>';
                 atualizarTermometro(0);
                 const elemento = document.querySelector('.resumo-semana');
                 if (elemento) {
@@ -557,7 +556,7 @@
                 <div class="resulmo_semana">
                     <h5>Resulmo da semana.</h5>
                     <p>
-                        ${parseFloat(kms || 0).toFixed(2) / filtrados.length || 0} km's média por dia.
+                        ${parseFloat((kms || 0) / (filtrados.length || 0)).toFixed(2)} km's média por dia.
                     </p>
                     <p>Dias trabalhados: ${filtrados.length || 0}</p>
                     <p>Gastos de gasolina porcentagem: ${((combustivel / somaBruto) * 100).toFixed(2)}%</p>
@@ -599,9 +598,9 @@
 
             try {
                 botao.disabled = true;
-                const resp = await fetch(urlApi, {
+                const resp = await fetchComSenha(urlApi, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json'},
                     body: JSON.stringify(dados)
                 });
                 if (resp.ok) {
@@ -620,9 +619,9 @@
         async function excluir(id) {
             if (!confirm("Tem certeza que deseja excluir este registro?")) return;
             try {
-                const resp = await fetch(urlApi, {
+                const resp = await fetchComSenha(urlApi, {
                     method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json'},
                     body: JSON.stringify({ id})
                 });
                 if (resp.ok) {
@@ -655,7 +654,7 @@
                 total_dia: pegarNumero('total_dia'),
                 obs: document.getElementById('obs').value
             };
-            fetch(urlApi, {
+            fetchComSenha(urlApi, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, ...dados })
@@ -677,6 +676,37 @@
             });
             buscarGanhos();
         });
+        
+        function pedirSenha(){
+            let senha = localStorage.getItem('apiKey');
+            while(!senha){
+                senha = prompt("Digite a senha para acessar os dados:");
+                if(senha){
+                    localStorage.setItem('apiKey', senha);
+                }
+            }
+            return senha;
+        }
+
+        async function fetchComSenha(url, opcoes = {}) {
+            const senha = pedirSenha();
+
+            const resp = await fetch(url, {
+                ...opcoes,
+                headers: {
+                    ...(opcoes.headers || {}),
+                    'x-api-key': senha
+                }
+            });
+
+            if (resp.status === 401) {
+                localStorage.removeItem('apiKey');
+                alert('Senha incorreta. Tente novamente.');
+                return fetchComSenha(url, opcoes);
+            }
+
+            return resp;
+        }
 
         // Fechar modal ao clicar fora dele
         window.onclick = (e) => { 
