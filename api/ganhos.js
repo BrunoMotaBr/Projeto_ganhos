@@ -94,11 +94,20 @@ module.exports = async (req, res) => {
         if(req.method === 'DELETE'){
             const {id} = req.body;
 
-            const { rows } = await pool.query(
-                'DELETE FROM faturamento_diario WHERE id = ($1);', id
+            if (!id) {
+                return res.status(400).json({ error: 'ID é obrigatório.' });
+            }
+
+            const resultado = await pool.query(
+                'DELETE FROM faturamento_diario WHERE id = ($1);', [id]
             );
 
-            return res.status(200).json(rows);
+            if (resultado.rowCount === 0) {
+                return res.status(404).json({ error: 'Registro não encontrado.' });
+            }
+
+            return res.status(200).json({ ok: true });
+
         }
 
         return res.status(405).json({
