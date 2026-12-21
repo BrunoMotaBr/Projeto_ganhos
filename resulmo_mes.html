@@ -1,31 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Resumo do Mês — Histórico de Ganhos</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="container">
-  <header>
-    <div>
-      <h1>Resumo do <span>mês</span></h1>
-      <p class="subtitulo" id="nomeMes">Carregando…</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resumo do Mês — Histórico de Ganhos</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>Resumo do <span>mês</span></h1>
+          <p class="subtitulo" id="nomeMes">Carregando…</p>
+        </div>
+        <div class="campo-data">
+          <label for="dia">Mês de referência</label>
+          <input type="date" id="dia" required onchange="buscarGanhos()" />
+        </div>
+      </header>
+
+      <section class="resumo" id="resumo"></section>
+
+      <h2 class="titulo-dias">Dias trabalhados</h2>
+      <main id="listaDias"></main>
     </div>
-    <div class="campo-data">
-      <label for="dia">Mês de referência</label>
-      <input type="date" id="dia" required onchange="buscarGanhos()">
-    </div>
-  </header>
 
-  <section class="resumo" id="resumo"></section>
-
-  <h2 class="titulo-dias">Dias trabalhados</h2>
-  <main id="listaDias"></main>
-</div>
-
-<script>
+    <script>
       const urlApi = 'https://projeto-ganhos.vercel.app/api/ganhos';
       const campoDia = document.getElementById('dia');
       campoDia.value = new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD no fuso local
@@ -136,6 +136,6 @@
           lista.innerHTML = '<div class="estado erro">Não consegui carregar os ganhos. Confere a senha e tenta de novo.</div>';
         }
       }
-</script>
-</body>
+    </script>
+  </body>
 </html>

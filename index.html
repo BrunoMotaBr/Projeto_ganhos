@@ -1,513 +1,607 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Histórico de Ganhos</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
     <h2 class="principal-text">Histórico de Ganhos e Despesas</h2>
-    
+
     <div class="btn-container">
-        <button onclick="buscarGanhos()">Atualizar</button>
-        <button class="btn-success" onclick="abrirModal()">Adicionar</button>
+      <button onclick="buscarGanhos()">Atualizar</button>
+      <button class="btn-success" onclick="abrirModal()">Adicionar</button>
     </div>
     <div class="btn-container">
-        <button class="btn-success" onclick="window.open('resulmo_mes.html')">Resulmo mês</button>
+      <button class="btn-success" onclick="window.open('resulmo_mes.html')">
+        Resulmo mês
+      </button>
     </div>
 
     <div id="mensagem-erro" class="erro"></div>
-    
-    <div id="meu-termometro" class="termometro-horizontal">
-        <div class="termometro-barra">
-            <div class="termometro-preenchimento"></div>
-        </div>
-    </div>
 
+    <div id="meu-termometro" class="termometro-horizontal">
+      <div class="termometro-barra">
+        <div class="termometro-preenchimento"></div>
+      </div>
+    </div>
 
     <div class="paginacao">
-        <button onclick="mudarSemana(-7)" style="max-width: 60px;"> &lt; </button>
-        <span id="intervalo-semana">Carregando semana...</span>
-        <button onclick="mudarSemana(7)" style="max-width: 60px;"> &gt; </button>
+      <button onclick="mudarSemana(-7)" style="max-width: 60px;">&lt;</button>
+      <span id="intervalo-semana">Carregando semana...</span>
+      <button onclick="mudarSemana(7)" style="max-width: 60px;">&gt;</button>
     </div>
-    <br>
+    <br />
 
     <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th>Data</th>
-                    <th>Uber</th>
-                    <th>99</th>
-                    <th>InDrive</th>
-                    <th>Outros</th>
-                    <th>KM</th>
-                    <th>Combust.</th>
-                    <th>Preço L</th>
-                    <th>Litros / Rendimento</th>
-                    <th>Total Líquido / Total</th>
-                    <th>Gasto por ganho %</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody id="tabela-corpo">
-                <tr>
-                    <td colspan="13" style="text-align: center;">Buscando dados...</td>
-                </tr>
-            </tbody>
-        </table>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Uber</th>
+            <th>99</th>
+            <th>InDrive</th>
+            <th>Outros</th>
+            <th>KM</th>
+            <th>Combust.</th>
+            <th>Preço L</th>
+            <th>Litros / Rendimento</th>
+            <th>Total Líquido / Total</th>
+            <th>Gasto por ganho %</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo">
+          <tr>
+            <td colspan="13" style="text-align: center;">Buscando dados...</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <div id="graficos" class="graficos"></div>
 
     <!-- Modal Form -->
     <div id="modalForm" class="modal">
-        <div class="modal-content">
-            <div class="modal-header"><h3>Cadastrar Ganho Diário</h3></div>
-            <p id="id-s"></p>
-            <form id="meuFormulario" onsubmit="salvarGanhos(event)">
-                <div class="form-group"><label>Data:</label><input type="date" id="dia" required></div>
-                <div class="form-group"><label>Uber (R$):</label><input type="number" id="uber" step="0.01" value="0.00" data-calculo></div>
-                <div class="form-group"><label>99 App (R$):</label><input type="number" id="noventa_nove" step="0.01" value="0.00" data-calculo></div>
-                <div class="form-group"><label>InDrive (R$):</label><input type="number" id="indrive" step="0.01" value="0.00" data-calculo></div>
-                <div class="form-group"><label>Outros (R$):</label><input type="number" id="outros" step="0.01" value="0.00" data-calculo></div>
-                <div class="form-group"><label>KMs Rodados:</label><input type="number" id="kms_rodados" step="0.1" value="0.0"></div>
-                <div class="form-group"><label>Preço litro (R$):</label><input type="number" id="valor_litro" step="0.001" value="0.000" data-calculo></div>
-                <div class="form-group"><label>Quantidade litros:</label><input type="number" id="quantidade_litros" step="0.01" value="0.00" data-calculo></div>
-                <div class="form-group"><label>Valor Gas:</label><input type="number" id="valor_gas" step="0.01" value="0.00" data-calculo></div>
-                <div class="form-group"><label>Horas Trabalhadas:</label><input type="number" id="horas_trabalhadas" step="0.01" value="0.00" data-calculo></div>
-                <div class="form-group"><label>Total líquido (R$) / Total:</label><input type="number" id="total_dia" step="0.01" readonly></div>
-                <div class="form-group"><label>Obs:</label><input type="text" id="obs"></div>
-                
-                <div class="form-actions">
-                    <button type="button" class="btn-danger" onclick="fecharModal()">Cancelar</button>
-                    <button type="button" class="btn-success"  id="editarButtom" onclick="editarCampo()" style="display: none;">Editar</button>
-                    <button type="submit" id="salvarButtom" class="btn-success">Salvar</button>
-                </div>
-            </form>
-        </div>
+      <div class="modal-content">
+        <div class="modal-header"><h3>Cadastrar Ganho Diário</h3></div>
+        <p id="id-s"></p>
+        <form id="meuFormulario" onsubmit="salvarGanhos(event)">
+          <div class="form-group">
+            <label>Data:</label><input type="date" id="dia" required />
+          </div>
+          <div class="form-group">
+            <label>Uber (R$):</label
+            ><input
+              type="number"
+              id="uber"
+              step="0.01"
+              value="0.00"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>99 App (R$):</label
+            ><input
+              type="number"
+              id="noventa_nove"
+              step="0.01"
+              value="0.00"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>InDrive (R$):</label
+            ><input
+              type="number"
+              id="indrive"
+              step="0.01"
+              value="0.00"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>Outros (R$):</label
+            ><input
+              type="number"
+              id="outros"
+              step="0.01"
+              value="0.00"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>KMs Rodados:</label
+            ><input type="number" id="kms_rodados" step="0.1" value="0.0" />
+          </div>
+          <div class="form-group">
+            <label>Preço litro (R$):</label
+            ><input
+              type="number"
+              id="valor_litro"
+              step="0.001"
+              value="0.000"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>Quantidade litros:</label
+            ><input
+              type="number"
+              id="quantidade_litros"
+              step="0.01"
+              value="0.00"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>Valor Gas:</label
+            ><input
+              type="number"
+              id="valor_gas"
+              step="0.01"
+              value="0.00"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>Horas Trabalhadas:</label
+            ><input
+              type="number"
+              id="horas_trabalhadas"
+              step="0.01"
+              value="0.00"
+              data-calculo
+            />
+          </div>
+          <div class="form-group">
+            <label>Total líquido (R$) / Total:</label
+            ><input type="number" id="total_dia" step="0.01" readonly />
+          </div>
+          <div class="form-group">
+            <label>Obs:</label><input type="text" id="obs" />
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-danger" onclick="fecharModal()">
+              Cancelar
+            </button>
+            <button
+              type="button"
+              class="btn-success"
+              id="editarButtom"
+              onclick="editarCampo()"
+              style="display: none;"
+            >
+              Editar
+            </button>
+            <button type="submit" id="salvarButtom" class="btn-success">
+              Salvar
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <script>
-        const urlApi = 'https://projeto-ganhos.vercel.app/api/ganhos';
-        let dataReferencia = new Date();
-        let todosOsGanhos = [];
+      const urlApi = 'https://projeto-ganhos.vercel.app/api/ganhos';
+      let dataReferencia = new Date();
+      let todosOsGanhos = [];
 
-        function atualizarTermometro(valorAtual) {
-            const meta = 1500;
-            
-            let porcentagem = (valorAtual / meta) * 100;
-            porcentagem = Math.min(100, Math.max(0, porcentagem));
+      function atualizarTermometro(valorAtual) {
+          const meta = 1500;
 
-            const termometro = document.getElementById('meu-termometro');
-            termometro.style.setProperty('--porcentagem', porcentagem);
-        }
+          let porcentagem = (valorAtual / meta) * 100;
+          porcentagem = Math.min(100, Math.max(0, porcentagem));
 
-        // --- Funções Auxiliares ---
-        
-        // Zera as horas de uma data para comparação apenas de dia/mês/ano
-        const zerarHoras = (d) => {
-            const nova = new Date(d);
-            nova.setHours(0, 0, 0, 0);
-            return nova;
-        };
+          const termometro = document.getElementById('meu-termometro');
+          termometro.style.setProperty('--porcentagem', porcentagem);
+      }
 
-        function formatarMoeda(valor) {
-            return parseFloat(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
+      // --- Funções Auxiliares ---
 
-        function pegarNumero(id) {
-            const valor = document.getElementById(id).value.replace(',', '.');
-            return parseFloat(valor) || 0;
-        }
+      // Zera as horas de uma data para comparação apenas de dia/mês/ano
+      const zerarHoras = (d) => {
+          const nova = new Date(d);
+          nova.setHours(0, 0, 0, 0);
+          return nova;
+      };
 
-        function calcularValores() {
-            const totalBruto = pegarNumero('uber') + pegarNumero('noventa_nove') + pegarNumero('indrive') + pegarNumero('outros');
-            const gastoCombustivel = pegarNumero('valor_litro') * pegarNumero('quantidade_litros');
-            document.getElementById('valor_gas').value = gastoCombustivel.toFixed(2);
-            document.getElementById('total_dia').value = (totalBruto - gastoCombustivel).toFixed(2);
-        }
+      function formatarMoeda(valor) {
+          return parseFloat(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
 
-        // Converte a string "2026-08-14T00:00:00.000Z" em um objeto Date Local
-        function converterParaDataLocal(stringIso) {
-            const apenasData = stringIso.split('T')[0]; // "2026-08-14"
-            const [ano, mes, dia] = apenasData.split('-').map(Number);
-            return new Date(ano, mes - 1, dia); // Mês no JS começa em 0
-        }
+      function pegarNumero(id) {
+          const valor = document.getElementById(id).value.replace(',', '.');
+          return parseFloat(valor) || 0;
+      }
 
-        // --- Modal ---
-        function abrirModal(editId = null) {
-            if(!editId){
-                document.getElementById('meuFormulario').reset();
-                document.getElementById('dia').value = new Date().toISOString().split('T')[0];
-                document.getElementById('modalForm').style.display = 'block';
-                calcularValores();
-            }else{
-                document.getElementById('meuFormulario').reset();
-                document.getElementById('modalForm').style.display = 'block';
-                todosOsGanhos.forEach(item => {
-                    if(item.id === editId){
-                        document.getElementById('dia').value = item.dia.split('T')[0];
-                        document.getElementById('uber').value = item.uber || 0;
-                        document.getElementById('noventa_nove').value = item.noventa_nove || 0;
-                        document.getElementById('indrive').value = item.indrive || 0;
-                        document.getElementById('outros').value = item.outros || 0;
-                        document.getElementById('kms_rodados').value = item.kms_rodados || 0;
-                        document.getElementById('valor_litro').value = item.valor_litro || 0;
-                        document.getElementById('quantidade_litros').value = item.quantidade_litros || 0;
-                        document.getElementById('horas_trabalhadas').value = item.horas_trabalhadas || 0;
-                        document.getElementById('obs').value = item.obs || '';
-                        document.getElementById('id-s').innerHTML = "ID: " + (item.id || 0);
-                        document.getElementById('salvarButtom').style.display = 'none';
-                        document.getElementById('editarButtom').style.display = 'block';
-                        calcularValores();
-                        
-                    }
-                });
-            }
-        }
+      function calcularValores() {
+          const totalBruto = pegarNumero('uber') + pegarNumero('noventa_nove') + pegarNumero('indrive') + pegarNumero('outros');
+          const gastoCombustivel = pegarNumero('valor_litro') * pegarNumero('quantidade_litros');
+          document.getElementById('valor_gas').value = gastoCombustivel.toFixed(2);
+          document.getElementById('total_dia').value = (totalBruto - gastoCombustivel).toFixed(2);
+      }
 
-        function fecharModal() {
-            document.getElementById('modalForm').style.display = 'none';
-        }
+      // Converte a string "2026-08-14T00:00:00.000Z" em um objeto Date Local
+      function converterParaDataLocal(stringIso) {
+          const apenasData = stringIso.split('T')[0]; // "2026-08-14"
+          const [ano, mes, dia] = apenasData.split('-').map(Number);
+          return new Date(ano, mes - 1, dia); // Mês no JS começa em 0
+      }
 
-        // --- API ---
-        async function buscarGanhos() {
-            const corpoTabela = document.getElementById('tabela-corpo');
-            const containerErro = document.getElementById('mensagem-erro');
-            containerErro.innerText = '';
+      // --- Modal ---
+      function abrirModal(editId = null) {
+          if(!editId){
+              document.getElementById('meuFormulario').reset();
+              document.getElementById('dia').value = new Date().toISOString().split('T')[0];
+              document.getElementById('modalForm').style.display = 'block';
+              calcularValores();
+          }else{
+              document.getElementById('meuFormulario').reset();
+              document.getElementById('modalForm').style.display = 'block';
+              todosOsGanhos.forEach(item => {
+                  if(item.id === editId){
+                      document.getElementById('dia').value = item.dia.split('T')[0];
+                      document.getElementById('uber').value = item.uber || 0;
+                      document.getElementById('noventa_nove').value = item.noventa_nove || 0;
+                      document.getElementById('indrive').value = item.indrive || 0;
+                      document.getElementById('outros').value = item.outros || 0;
+                      document.getElementById('kms_rodados').value = item.kms_rodados || 0;
+                      document.getElementById('valor_litro').value = item.valor_litro || 0;
+                      document.getElementById('quantidade_litros').value = item.quantidade_litros || 0;
+                      document.getElementById('horas_trabalhadas').value = item.horas_trabalhadas || 0;
+                      document.getElementById('obs').value = item.obs || '';
+                      document.getElementById('id-s').innerHTML = "ID: " + (item.id || 0);
+                      document.getElementById('salvarButtom').style.display = 'none';
+                      document.getElementById('editarButtom').style.display = 'block';
+                      calcularValores();
 
-            try {
-                const resposta = await fetchComSenha(urlApi);
-                if (!resposta.ok) throw new Error('Erro ao buscar dados');
-                todosOsGanhos = await resposta.json();
-                renderizarSemana();
-            } catch (erro) {
-                console.error(erro);
-                containerErro.innerText = 'Não foi possível carregar os dados.';
-                corpoTabela.innerHTML = '<tr><td colspan="13" style="text-align:center">Erro ao carregar dados.</td></tr>';
-            }
-        }
+                  }
+              });
+          }
+      }
 
-        function renderizarSemana() {
-            const corpoTabela = document.getElementById('tabela-corpo');
-            const graficos = document.getElementById('graficos');
-            const rodapeTabela = document.getElementById('tabela-corpo');
-            const tituloSemana = document.getElementById('intervalo-semana');
-            
-            // Lógica para encontrar Segunda e Domingo da semana atual de referência
-            const diaDaSemana = dataReferencia.getDay(); // 0 = Domingo, 1 = Segunda
-            const diffParaSegunda = (diaDaSemana === 0 ? -6 : 1 - diaDaSemana);
-            
-            const segunda = zerarHoras(new Date(dataReferencia));
-            segunda.setDate(dataReferencia.getDate() + diffParaSegunda);
-            
-            const domingo = zerarHoras(new Date(segunda));
-            domingo.setDate(segunda.getDate() + 6);
-            domingo.setHours(23, 59, 59, 999);
+      function fecharModal() {
+          document.getElementById('modalForm').style.display = 'none';
+      }
 
-            tituloSemana.textContent = `${segunda.toLocaleDateString('pt-BR')} até ${domingo.toLocaleDateString('pt-BR')}`;
+      // --- API ---
+      async function buscarGanhos() {
+          const corpoTabela = document.getElementById('tabela-corpo');
+          const containerErro = document.getElementById('mensagem-erro');
+          containerErro.innerText = '';
 
-            // Filtragem comparando objetos Date (ignorando fuso horário da string)
-            const filtrados = todosOsGanhos.filter(item => {
-                const dataItem = converterParaDataLocal(item.dia);
-                return dataItem >= segunda && dataItem <= domingo;
-            });
+          try {
+              const resposta = await fetchComSenha(urlApi);
+              if (!resposta.ok) throw new Error('Erro ao buscar dados');
+              todosOsGanhos = await resposta.json();
+              renderizarSemana();
+          } catch (erro) {
+              console.error(erro);
+              containerErro.innerText = 'Não foi possível carregar os dados.';
+              corpoTabela.innerHTML = '<tr><td colspan="13" style="text-align:center">Erro ao carregar dados.</td></tr>';
+          }
+      }
 
-            // Ordenar por data
-            filtrados.sort((a, b) => a.dia.localeCompare(b.dia));
-            
-            let somaTotal = 0;
-            let somaUber = 0;
-            let soma99 = 0;
-            let somaIndrive = 0;
-            let somaOutros = 0;
-            let somaBruto = 0;
-            let kms = 0;
-            let combustivel = 0;
-            let quantidade_litros_sem = 0;
-            
-            filtrados.forEach((i) => {
-                somaTotal = somaTotal + Number(i.total_dia || 0);
-                somaUber = somaUber + Number(i.uber || 0);
-                soma99 = soma99 + Number(i.noventa_nove || 0);
-                somaIndrive = somaIndrive + Number(i.indrive || 0);
-                somaOutros = somaOutros + Number(i.outros || 0);
-                somaBruto = somaBruto + Number(i.total_dia || 0) + Number(i.valor_combustivel || 0);
-                kms = kms + Number(i.kms_rodados || 0);
-                horas_trabalhadas = horas_trabalhadas + Number(i.horas_trabalhadas || 0);
-                quantidade_litros_sem = quantidade_litros_sem + Number(i.quantidade_litros || 0);
-                combustivel = combustivel + Number(i.valor_combustivel || 0);
-            });
-            
-            corpoTabela.innerHTML = '';
-            if (filtrados.length === 0) {
-                corpoTabela.innerHTML = '<tr><td colspan="13" style="text-align:center">Nenhum registro encontrado nesta semana.</td></tr>';
-                atualizarTermometro(0);
-                const elemento = document.querySelector('.resumo-semana');
-                if (elemento) {
-                    elemento.remove();
-                }
-                return;
-            }
+      function renderizarSemana() {
+          const corpoTabela = document.getElementById('tabela-corpo');
+          const graficos = document.getElementById('graficos');
+          const rodapeTabela = document.getElementById('tabela-corpo');
+          const tituloSemana = document.getElementById('intervalo-semana');
 
-            filtrados.forEach(item => {
-                const dataObj = converterParaDataLocal(item.dia);
-                const tr = document.createElement('tr');
-                let porcentagem_gas = 0;
-                let rendimento_carro = 0;
-                rendimento_carro = (Number(item.kms_rodados) / Number(item.quantidade_litros)) || 0;
-                porcentagem_gas = (Number(item.valor_combustivel) / (Number(item.uber) + Number(item.noventa_nove) + Number(item.indrive) + Number(item.outros))) * 100;
-                let bruto = Number(item.total_dia) + Number(item.valor_combustivel);
-                tr.innerHTML = `
-                    <td>${dataObj.toLocaleDateString('pt-BR')}</td>
-                    <td>${formatarMoeda(item.uber)}</td>
-                    <td>${formatarMoeda(item.noventa_nove)}</td>
-                    <td>${formatarMoeda(item.indrive)}</td>
-                    <td>${formatarMoeda(item.outros)}</td>
-                    <td>${item.kms_rodados} / ${item.horas_trabalhadas || 0}h</td>
-                    <td>${formatarMoeda(item.valor_combustivel)}</td>
-                    <td>${formatarMoeda(item.valor_litro)}</td>
-                    <td>${item.quantidade_litros} / ${parseFloat(rendimento_carro).toFixed(2)} kms por litro</td>
-                    <td style="font-weight:bold; color:${parseFloat(item.total_dia) >= 0 ? 'green' : 'red'}">
-                        ${formatarMoeda(item.total_dia)} / ${formatarMoeda(bruto)}
-                    </td>
-                    <td>
-                        ${parseFloat(porcentagem_gas).toFixed(2)}%
-                    </td>
-                    <td>
-                        <button class="btn-excluir" title="Excluir" onclick="excluir('${item.id}')">🗑️</button>
-                        <button class="btn-excluir" title="Editar" onclick="editar('${item.id}')">✏️</button>
-                    </td>
-                `;
-                corpoTabela.appendChild(tr);
-            });
-            if(document.querySelectorAll('.resumo-semana').length > 0){
-                document.querySelector('.resumo-semana').remove();
-            }
-            const div = document.createElement('div');
-            div.className = 'resumo-semana';
-            div.innerHTML = `
-            <section class="graficos_div">
-                <div class="ganhos uber">
-                    <h3>
-                        Uber    
-                    </h3>
+          // Lógica para encontrar Segunda e Domingo da semana atual de referência
+          const diaDaSemana = dataReferencia.getDay(); // 0 = Domingo, 1 = Segunda
+          const diffParaSegunda = (diaDaSemana === 0 ? -6 : 1 - diaDaSemana);
 
-                    <p>
-                        ${formatarMoeda(somaUber)}
-                    </p>
-                </div>
-                <div class="ganhos nove_nove">
-                    <h3>
-                        99    
-                    </h3>
+          const segunda = zerarHoras(new Date(dataReferencia));
+          segunda.setDate(dataReferencia.getDate() + diffParaSegunda);
 
-                    <p>
-                        ${formatarMoeda(soma99)}
-                    </p>
-                </div>
+          const domingo = zerarHoras(new Date(segunda));
+          domingo.setDate(segunda.getDate() + 6);
+          domingo.setHours(23, 59, 59, 999);
 
-                <div class="ganhos indrive">
-                    <h3>
-                        InDrive    
-                    </h3>
+          tituloSemana.textContent = `${segunda.toLocaleDateString('pt-BR')} até ${domingo.toLocaleDateString('pt-BR')}`;
 
-                    <p>
-                        ${formatarMoeda(somaIndrive)}
-                    </p>
-                </div>
+          // Filtragem comparando objetos Date (ignorando fuso horário da string)
+          const filtrados = todosOsGanhos.filter(item => {
+              const dataItem = converterParaDataLocal(item.dia);
+              return dataItem >= segunda && dataItem <= domingo;
+          });
 
-                <div class="ganhos outros">
-                    <h3>
-                        Outros    
-                    </h3>
+          // Ordenar por data
+          filtrados.sort((a, b) => a.dia.localeCompare(b.dia));
 
-                    <p>
-                        ${formatarMoeda(somaOutros)}
-                    </p>
-                </div>
-                <div class="ganhos bruto">
-                    <h3>
-                        Bruto    
-                    </h3>
+          let somaTotal = 0;
+          let somaUber = 0;
+          let soma99 = 0;
+          let somaIndrive = 0;
+          let somaOutros = 0;
+          let somaBruto = 0;
+          let kms = 0;
+          let combustivel = 0;
+          let quantidade_litros_sem = 0;
 
-                    <p>
-                        ${formatarMoeda(somaBruto)}
-                    </p>
-                </div>
+          filtrados.forEach((i) => {
+              somaTotal = somaTotal + Number(i.total_dia || 0);
+              somaUber = somaUber + Number(i.uber || 0);
+              soma99 = soma99 + Number(i.noventa_nove || 0);
+              somaIndrive = somaIndrive + Number(i.indrive || 0);
+              somaOutros = somaOutros + Number(i.outros || 0);
+              somaBruto = somaBruto + Number(i.total_dia || 0) + Number(i.valor_combustivel || 0);
+              kms = kms + Number(i.kms_rodados || 0);
+              horas_trabalhadas = horas_trabalhadas + Number(i.horas_trabalhadas || 0);
+              quantidade_litros_sem = quantidade_litros_sem + Number(i.quantidade_litros || 0);
+              combustivel = combustivel + Number(i.valor_combustivel || 0);
+          });
 
-                <div class="ganhos bruto">
-                    <h3>
-                        Km's    
-                    </h3>
+          corpoTabela.innerHTML = '';
+          if (filtrados.length === 0) {
+              corpoTabela.innerHTML = '<tr><td colspan="13" style="text-align:center">Nenhum registro encontrado nesta semana.</td></tr>';
+              atualizarTermometro(0);
+              const elemento = document.querySelector('.resumo-semana');
+              if (elemento) {
+                  elemento.remove();
+              }
+              return;
+          }
 
-                    <p>
-                        ${parseFloat(kms || 0).toFixed(2)}
-                    </p>
-                </div>
-            </section>
-                <div class="resulmo_semana">
-                    <h5>Resulmo da semana.</h5>
-                    <p>
-                        ${parseFloat((kms || 0) / (filtrados.length || 0)).toFixed(2)} km's média por dia.
-                    </p>
-                    <p>Dias trabalhados: ${filtrados.length || 0}</p>
-                    <p>Gastos de gasolina porcentagem: ${((combustivel / somaBruto) * 100).toFixed(2)}%</p>
-                    <p>Rendimento carro: ${((kms /quantidade_litros_sem)).toFixed(2)} kms por litro</p>
-                    <p>Media de ganhos por dia bruto: ${formatarMoeda(somaBruto / filtrados.length || 0)}</p>
-                    <p>Media de ganhos por dia livre: ${formatarMoeda(somaTotal / filtrados.length || 0)}</p>
-                    <p>Media de gastos de gasolina: ${formatarMoeda(combustivel / filtrados.length || 0)}</p>
-                    <p>Gastos com combustível na semana: ${formatarMoeda(combustivel)}</p>
-                    <p>Total da semana livre: ${formatarMoeda(somaTotal)}</p>
-                </div>
-            `;
-            atualizarTermometro(somaTotal);
-            graficos.appendChild(div);
-        }
+          filtrados.forEach(item => {
+              const dataObj = converterParaDataLocal(item.dia);
+              const tr = document.createElement('tr');
+              let porcentagem_gas = 0;
+              let rendimento_carro = 0;
+              rendimento_carro = (Number(item.kms_rodados) / Number(item.quantidade_litros)) || 0;
+              porcentagem_gas = (Number(item.valor_combustivel) / (Number(item.uber) + Number(item.noventa_nove) + Number(item.indrive) + Number(item.outros))) * 100;
+              let bruto = Number(item.total_dia) + Number(item.valor_combustivel);
+              tr.innerHTML = `
+                  <td>${dataObj.toLocaleDateString('pt-BR')}</td>
+                  <td>${formatarMoeda(item.uber)}</td>
+                  <td>${formatarMoeda(item.noventa_nove)}</td>
+                  <td>${formatarMoeda(item.indrive)}</td>
+                  <td>${formatarMoeda(item.outros)}</td>
+                  <td>${item.kms_rodados} / ${item.horas_trabalhadas || 0}h</td>
+                  <td>${formatarMoeda(item.valor_combustivel)}</td>
+                  <td>${formatarMoeda(item.valor_litro)}</td>
+                  <td>${item.quantidade_litros} / ${parseFloat(rendimento_carro).toFixed(2)} kms por litro</td>
+                  <td style="font-weight:bold; color:${parseFloat(item.total_dia) >= 0 ? 'green' : 'red'}">
+                      ${formatarMoeda(item.total_dia)} / ${formatarMoeda(bruto)}
+                  </td>
+                  <td>
+                      ${parseFloat(porcentagem_gas).toFixed(2)}%
+                  </td>
+                  <td>
+                      <button class="btn-excluir" title="Excluir" onclick="excluir('${item.id}')">🗑️</button>
+                      <button class="btn-excluir" title="Editar" onclick="editar('${item.id}')">✏️</button>
+                  </td>
+              `;
+              corpoTabela.appendChild(tr);
+          });
+          if(document.querySelectorAll('.resumo-semana').length > 0){
+              document.querySelector('.resumo-semana').remove();
+          }
+          const div = document.createElement('div');
+          div.className = 'resumo-semana';
+          div.innerHTML = `
+          <section class="graficos_div">
+              <div class="ganhos uber">
+                  <h3>
+                      Uber
+                  </h3>
 
-        function mudarSemana(dias) {
-            dataReferencia.setDate(dataReferencia.getDate() + dias);
-            renderizarSemana();
-        }
+                  <p>
+                      ${formatarMoeda(somaUber)}
+                  </p>
+              </div>
+              <div class="ganhos nove_nove">
+                  <h3>
+                      99
+                  </h3>
 
-        async function salvarGanhos(event) {
-            event.preventDefault();
-            const botao = event.target.querySelector('button[type="submit"]');
-            
-            const dados = {
-                dia: document.getElementById('dia').value,
-                uber: pegarNumero('uber'),
-                noventa_nove: pegarNumero('noventa_nove'),
-                indrive: pegarNumero('indrive'),
-                outros: pegarNumero('outros'),
-                kms_rodados: pegarNumero('kms_rodados'),
-                valor_litro: pegarNumero('valor_litro'),
-                quantidade_litros: pegarNumero('quantidade_litros'),
-                horas_trabalhadas: pegarNumero('horas_trabalhadas'),
-                valor_combustivel: (pegarNumero('valor_litro') * pegarNumero('quantidade_litros')).toFixed(2),
-                total_dia: pegarNumero('total_dia'),
-                obs: document.getElementById('obs').value
-            };
+                  <p>
+                      ${formatarMoeda(soma99)}
+                  </p>
+              </div>
 
-            try {
-                botao.disabled = true;
-                const resp = await fetchComSenha(urlApi, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json'},
-                    body: JSON.stringify(dados)
-                });
-                if (resp.ok) {
-                    fecharModal();
-                    await buscarGanhos();
-                } else {
-                    alert("Erro ao salvar no servidor.");
-                }
-            } catch (e) { 
-                alert("Erro de conexão."); 
-            } finally {
-                botao.disabled = false;
-            }
-        }
+              <div class="ganhos indrive">
+                  <h3>
+                      InDrive
+                  </h3>
 
-        async function excluir(id) {
-            if (!confirm("Tem certeza que deseja excluir este registro?")) return;
-            try {
-                const resp = await fetchComSenha(urlApi, {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json'},
-                    body: JSON.stringify({ id})
-                });
-                if (resp.ok) {
-                    await buscarGanhos();
-                } else {
-                    console.log(await resp);
-                    alert("Erro ao excluir.");
-                }
-            } catch (e) { 
-                alert("Erro de conexão."); 
-            }
-        }
-        function editar(id){
-            abrirModal(id);
-        }
+                  <p>
+                      ${formatarMoeda(somaIndrive)}
+                  </p>
+              </div>
 
-        function editarCampo(){
-            const id = document.getElementById('id-s').innerText.replace('ID: ', '');
-            const dados = {
-                dia: document.getElementById('dia').value,
-                uber: pegarNumero('uber'),
-                noventa_nove: pegarNumero('noventa_nove'),
-                indrive: pegarNumero('indrive'),
-                outros: pegarNumero('outros'),
-                kms_rodados: pegarNumero('kms_rodados'),
-                valor_litro: pegarNumero('valor_litro'),
-                quantidade_litros: pegarNumero('quantidade_litros'),
-                horas_trabalhadas: pegarNumero('horas_trabalhadas'),
-                valor_combustivel: (pegarNumero('valor_litro') * pegarNumero('quantidade_litros')).toFixed(2),
-                total_dia: pegarNumero('total_dia'),
-                obs: document.getElementById('obs').value
-            };
-            fetchComSenha(urlApi, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, ...dados })
-            }).then(resp => {
-                if (resp.ok) {
-                    fecharModal();
-                    buscarGanhos();
-                    alert("Registro atualizado com sucesso.");
-                } else {
-                    alert("Erro ao atualizar no servidor.");
-                }
-            }).catch(() => alert("Erro de conexão."));
-        }
+              <div class="ganhos outros">
+                  <h3>
+                      Outros
+                  </h3>
 
-        // --- Inicialização ---
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('[data-calculo]').forEach(input => {
-                input.addEventListener('input', calcularValores);
-            });
-            buscarGanhos();
-        });
-        
-        function pedirSenha(){
-            let senha = localStorage.getItem('apiKey');
-            while(!senha){
-                senha = prompt("Digite a senha para acessar os dados:");
-                if(senha){
-                    localStorage.setItem('apiKey', senha);
-                }
-            }
-            return senha;
-        }
+                  <p>
+                      ${formatarMoeda(somaOutros)}
+                  </p>
+              </div>
+              <div class="ganhos bruto">
+                  <h3>
+                      Bruto
+                  </h3>
 
-        async function fetchComSenha(url, opcoes = {}) {
-            const senha = pedirSenha();
+                  <p>
+                      ${formatarMoeda(somaBruto)}
+                  </p>
+              </div>
 
-            const resp = await fetch(url, {
-                ...opcoes,
-                headers: {
-                    ...(opcoes.headers || {}),
-                    'x-api-key': senha
-                }
-            });
+              <div class="ganhos bruto">
+                  <h3>
+                      Km's
+                  </h3>
 
-            if (resp.status === 401) {
-                localStorage.removeItem('apiKey');
-                alert('Senha incorreta. Tente novamente.');
-                return fetchComSenha(url, opcoes);
-            }
+                  <p>
+                      ${parseFloat(kms || 0).toFixed(2)}
+                  </p>
+              </div>
+          </section>
+              <div class="resulmo_semana">
+                  <h5>Resulmo da semana.</h5>
+                  <p>
+                      ${parseFloat((kms || 0) / (filtrados.length || 0)).toFixed(2)} km's média por dia.
+                  </p>
+                  <p>Dias trabalhados: ${filtrados.length || 0}</p>
+                  <p>Gastos de gasolina porcentagem: ${((combustivel / somaBruto) * 100).toFixed(2)}%</p>
+                  <p>Rendimento carro: ${((kms /quantidade_litros_sem)).toFixed(2)} kms por litro</p>
+                  <p>Media de ganhos por dia bruto: ${formatarMoeda(somaBruto / filtrados.length || 0)}</p>
+                  <p>Media de ganhos por dia livre: ${formatarMoeda(somaTotal / filtrados.length || 0)}</p>
+                  <p>Media de gastos de gasolina: ${formatarMoeda(combustivel / filtrados.length || 0)}</p>
+                  <p>Gastos com combustível na semana: ${formatarMoeda(combustivel)}</p>
+                  <p>Total da semana livre: ${formatarMoeda(somaTotal)}</p>
+              </div>
+          `;
+          atualizarTermometro(somaTotal);
+          graficos.appendChild(div);
+      }
 
-            return resp;
-        }
+      function mudarSemana(dias) {
+          dataReferencia.setDate(dataReferencia.getDate() + dias);
+          renderizarSemana();
+      }
 
-        // Fechar modal ao clicar fora dele
-        window.onclick = (e) => { 
-            if (e.target == document.getElementById('modalForm')) fecharModal(); 
-        };
+      async function salvarGanhos(event) {
+          event.preventDefault();
+          const botao = event.target.querySelector('button[type="submit"]');
+
+          const dados = {
+              dia: document.getElementById('dia').value,
+              uber: pegarNumero('uber'),
+              noventa_nove: pegarNumero('noventa_nove'),
+              indrive: pegarNumero('indrive'),
+              outros: pegarNumero('outros'),
+              kms_rodados: pegarNumero('kms_rodados'),
+              valor_litro: pegarNumero('valor_litro'),
+              quantidade_litros: pegarNumero('quantidade_litros'),
+              horas_trabalhadas: pegarNumero('horas_trabalhadas'),
+              valor_combustivel: (pegarNumero('valor_litro') * pegarNumero('quantidade_litros')).toFixed(2),
+              total_dia: pegarNumero('total_dia'),
+              obs: document.getElementById('obs').value
+          };
+
+          try {
+              botao.disabled = true;
+              const resp = await fetchComSenha(urlApi, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json'},
+                  body: JSON.stringify(dados)
+              });
+              if (resp.ok) {
+                  fecharModal();
+                  await buscarGanhos();
+              } else {
+                  alert("Erro ao salvar no servidor.");
+              }
+          } catch (e) {
+              alert("Erro de conexão.");
+          } finally {
+              botao.disabled = false;
+          }
+      }
+
+      async function excluir(id) {
+          if (!confirm("Tem certeza que deseja excluir este registro?")) return;
+          try {
+              const resp = await fetchComSenha(urlApi, {
+                  method: 'DELETE',
+                  headers: { 'Content-Type': 'application/json'},
+                  body: JSON.stringify({ id})
+              });
+              if (resp.ok) {
+                  await buscarGanhos();
+              } else {
+                  console.log(await resp);
+                  alert("Erro ao excluir.");
+              }
+          } catch (e) {
+              alert("Erro de conexão.");
+          }
+      }
+      function editar(id){
+          abrirModal(id);
+      }
+
+      function editarCampo(){
+          const id = document.getElementById('id-s').innerText.replace('ID: ', '');
+          const dados = {
+              dia: document.getElementById('dia').value,
+              uber: pegarNumero('uber'),
+              noventa_nove: pegarNumero('noventa_nove'),
+              indrive: pegarNumero('indrive'),
+              outros: pegarNumero('outros'),
+              kms_rodados: pegarNumero('kms_rodados'),
+              valor_litro: pegarNumero('valor_litro'),
+              quantidade_litros: pegarNumero('quantidade_litros'),
+              horas_trabalhadas: pegarNumero('horas_trabalhadas'),
+              valor_combustivel: (pegarNumero('valor_litro') * pegarNumero('quantidade_litros')).toFixed(2),
+              total_dia: pegarNumero('total_dia'),
+              obs: document.getElementById('obs').value
+          };
+          fetchComSenha(urlApi, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id, ...dados })
+          }).then(resp => {
+              if (resp.ok) {
+                  fecharModal();
+                  buscarGanhos();
+                  alert("Registro atualizado com sucesso.");
+              } else {
+                  alert("Erro ao atualizar no servidor.");
+              }
+          }).catch(() => alert("Erro de conexão."));
+      }
+
+      // --- Inicialização ---
+      document.addEventListener('DOMContentLoaded', () => {
+          document.querySelectorAll('[data-calculo]').forEach(input => {
+              input.addEventListener('input', calcularValores);
+          });
+          buscarGanhos();
+      });
+
+      function pedirSenha(){
+          let senha = localStorage.getItem('apiKey');
+          while(!senha){
+              senha = prompt("Digite a senha para acessar os dados:");
+              if(senha){
+                  localStorage.setItem('apiKey', senha);
+              }
+          }
+          return senha;
+      }
+
+      async function fetchComSenha(url, opcoes = {}) {
+          const senha = pedirSenha();
+
+          const resp = await fetch(url, {
+              ...opcoes,
+              headers: {
+                  ...(opcoes.headers || {}),
+                  'x-api-key': senha
+              }
+          });
+
+          if (resp.status === 401) {
+              localStorage.removeItem('apiKey');
+              alert('Senha incorreta. Tente novamente.');
+              return fetchComSenha(url, opcoes);
+          }
+
+          return resp;
+      }
+
+      // Fechar modal ao clicar fora dele
+      window.onclick = (e) => {
+          if (e.target == document.getElementById('modalForm')) fecharModal();
+      };
     </script>
-</body>
+  </body>
 </html>
