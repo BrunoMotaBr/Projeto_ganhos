@@ -457,6 +457,7 @@
                     </td>
                     <td>
                         <button class="btn-excluir" title="Excluir" onclick="excluir('${item.id}')">🗑️</button>
+                        <button class="btn-excluir" title="Editar" onclick="editar('${item.id}')">✏️</button>
                     </td>
                 `;
                 corpoTabela.appendChild(tr);
@@ -592,14 +593,12 @@
         async function excluir(id) {
             if (!confirm("Tem certeza que deseja excluir este registro?")) return;
             try {
-                const resp = await fetch(urlApi, {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id: id })
-                });
+                const resp = await fetch(`${urlApi}/${id}`, { method: 'DELETE' });
                 if (resp.ok) {
                     await buscarGanhos();
                 } else {
+                    const erro = await resp.text();
+                    console.error('Status:', resp.status, 'Resposta:', erro);
                     alert("Erro ao excluir.");
                 }
             } catch (e) { 
