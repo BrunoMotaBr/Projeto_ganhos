@@ -1,157 +1,192 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resumo Mês</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumo do Mês — Histórico de Ganhos</title>
+<style>
+  :root{
+    --bg:#22242A; --card:#2B2E36; --card-2:#31343F; --borda:#3D404C;
+    --texto:#F4F5F7; --muted:#A7ABB8; --verde:#2ECC71; --amarelo:#F5C518;
+    --roxo:#8B7CF6; --vermelho:#FF6B6B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--texto);font-family:'Segoe UI',Arial,sans-serif;padding:24px 16px 48px}
+  .container{max-width:1100px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:24px}
+  h1{font-size:1.7rem;letter-spacing:-.02em}
+  h1 span{color:var(--verde)}
+  .subtitulo{color:var(--muted);margin-top:4px;font-size:.95rem}
+  .campo-data{display:flex;flex-direction:column;gap:6px}
+  .campo-data label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  input[type="date"]{
+    appearance:none;-webkit-appearance:none;background:var(--card);color:var(--texto);
+    font:inherit;font-size:1rem;padding:.7rem 1rem;border:1px solid var(--borda);
+    border-radius:12px;cursor:pointer;transition:border-color .2s,box-shadow .2s;color-scheme:dark;
+  }
+  input[type="date"]:hover{border-color:#565B6B}
+  input[type="date"]:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px rgba(46,204,113,.15)}
+
+  .resumo{background:linear-gradient(135deg,#2E3B33,#2B2E36 55%);border:1px solid var(--borda);border-radius:20px;padding:24px;margin-bottom:28px}
+  .resumo-topo{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;margin-bottom:20px}
+  .resumo-topo h2{font-size:1rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+  .total-mes{font-size:2.6rem;font-weight:800;color:var(--verde);line-height:1.1;letter-spacing:-.02em}
+  .dias-trabalhados{color:var(--muted);font-size:.95rem}
+  .metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .metrica{background:rgba(0,0,0,.22);border:1px solid var(--borda);border-radius:14px;padding:14px}
+  .metrica .rotulo{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+  .metrica .valor{font-size:1.25rem;font-weight:700}
+  .metrica .detalhe{font-size:.82rem;color:var(--muted);margin-top:2px}
+  .ponto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+
+  .titulo-dias{font-size:1.15rem;margin-bottom:14px}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .ganho-card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:18px;transition:transform .15s,border-color .15s}
+  .ganho-card:hover{transform:translateY(-2px);border-color:#565B6B}
+  .card-topo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .card-data{font-weight:700;font-size:1.05rem;text-transform:capitalize}
+  .card-id{color:var(--muted);font-size:.78rem}
+  .card-total{font-size:1.7rem;font-weight:800;color:var(--verde);margin-bottom:14px}
+  .linhas{display:flex;flex-direction:column;gap:7px;font-size:.93rem}
+  .linha{display:flex;justify-content:space-between;gap:12px}
+  .linha .nome{color:var(--muted)}
+  .separador{border:none;border-top:1px dashed var(--borda);margin:12px 0}
+  .obs{margin-top:12px;background:var(--card-2);border-radius:10px;padding:10px 12px;font-size:.88rem;color:var(--muted)}
+  .estado{text-align:center;color:var(--muted);padding:56px 16px;border:1px dashed var(--borda);border-radius:16px;grid-column:1/-1}
+  .estado.erro{color:var(--vermelho);border-color:rgba(255,107,107,.4)}
+  @media(max-width:560px){.total-mes{font-size:2.1rem}h1{font-size:1.4rem}}
+</style>
 </head>
 <body>
-    <style>
-        input[type="date"] {
-            appearance: none;
-            -webkit-appearance: none;
-            
-            background-color: #f8fafc;
-            color: #334155;
-            
-            font-family: 'Inter', sans-serif;
-            font-size: 1rem;
-            padding: 0.75rem 1rem;
-            width: 100%;
-            max-width: 300px;
-            margin: 40px 0;
-            
-            border: 2px solid #cbd5e1;
-            border-radius: 12px;
-            
-            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            transition: all 0.2s ease-in-out;
-            cursor: pointer;
-        }
+<div class="container">
+  <header>
+    <div>
+      <h1>Resumo do <span>mês</span></h1>
+      <p class="subtitulo" id="nomeMes">Carregando…</p>
+    </div>
+    <div class="campo-data">
+      <label for="dia">Mês de referência</label>
+      <input type="date" id="dia" required onchange="buscarGanhos()">
+    </div>
+  </header>
 
-        input[type="date"]:hover {
-            border-color: #94a3b8;
-            background-color: #f1f5f9;
-        }
+  <section class="resumo" id="resumo"></section>
 
-        input[type="date"]:focus {
-            outline: none;
-            border-color: #6366f1; 
-            background-color: #ffffff;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15); 
-        }
+  <h2 class="titulo-dias">Dias trabalhados</h2>
+  <main id="listaDias"></main>
+</div>
 
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://w3.org" width="16" height="16" fill="%236366f1" class="bi bi-calendar-event" viewBox="0 0 16 16"><path d="M11 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>');
-            cursor: pointer;
-            padding: 4px;
-            border-radius: 4px;
-            transition: background-color 0.2s;
-        }
+<script>
+  const urlApi = 'https://projeto-ganhos.vercel.app/api/ganhos';
+  const campoDia = document.getElementById('dia');
+  campoDia.value = new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD no fuso local
+  window.addEventListener('load', buscarGanhos);
 
-        input[type="date"]::-webkit-calendar-picker-indicator:hover {
-            background-color: #e0e7ff;
-        }
+  const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const num = (v, casas = 1) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
-        body {background-color: #22242A; font-family: Arial, sans-serif; margin: 15px; color: #fff; }
-        main {display: flex; flex-wrap: wrap; gap: 10px;justify-content: center; align-items: center; }
-        section {max-width: 350px; margin: 80px 0; text-align: center; min-height: 30vh; margin: 0 auto 25px; background-color: #22242A; border: 1px solid #fff; padding: 10px; border-radius: 5px;}
-        .ganho-card{
-            height: 400px;
-            width: 275px;
-        }
-    </style>
-    <input 
-        type="date" 
-        id="dia" 
-        required 
-        onchange="buscarGanhos()"
-        >
-    <section></section>
-    <main>
-    </main>
-    <script>
-        const urlApi = 'https://projeto-ganhos.vercel.app/api/ganhos';
-        let dataReferencia = new Date();
-        document.getElementById('dia').value = dataReferencia.toISOString().split('T')[0];
-        let todosOsGanhos = [];
-        window.addEventListener('load', buscarGanhos);
+  function pedirSenha() {
+    let senha = localStorage.getItem('apiKey');
+    if (!senha) {
+      senha = prompt('Digite a senha de acesso:');
+      if (senha) localStorage.setItem('apiKey', senha);
+    }
+    return senha;
+  }
 
-        async function buscarGanhos() {
-            try 
-            {
-                dataReferencia = new Date(document.getElementById('dia').value);
-                const resposta = await fetch(urlApi, { headers: { 'x-api-key': localStorage.getItem('apiKey') }});
-                if (!resposta.ok) throw new Error('Erro ao buscar dados');
-                todosOsGanhos = await resposta.json();
+  async function fetchComSenha(url) {
+    let resposta = await fetch(url, { headers: { 'x-api-key': pedirSenha() } });
+    if (resposta.status === 401) {
+      localStorage.removeItem('apiKey');
+      alert('Senha incorreta. Digite novamente.');
+      resposta = await fetch(url, { headers: { 'x-api-key': pedirSenha() } });
+    }
+    return resposta;
+  }
 
-                const ganhosDoMes = todosOsGanhos.filter(ganho => 
-                    new Date(ganho.dia).getMonth() === dataReferencia.getMonth() && 
-                    new Date(ganho.dia).getFullYear() === dataReferencia.getFullYear()
-                );
+  // "2026-12-21" ou ISO do banco -> {ano, mes, dia} sem deslocar pelo fuso
+  function partesData(valor) {
+    const [ano, mes, dia] = String(valor).slice(0, 10).split('-').map(Number);
+    return { ano, mes: mes - 1, dia };
+  }
 
-                const totais = ganhosDoMes.reduce((acc, ganho) => {
-                    acc.uber += parseFloat(ganho.uber || 0);
-                    acc.noventa_nove += parseFloat(ganho.noventa_nove || 0);
-                    acc.indrive += parseFloat(ganho.indrive || 0);
-                    acc.outros += parseFloat(ganho.outros || 0);
-                    acc.kms_rodados += parseFloat(ganho.kms_rodados || 0);
-                    acc.horas_trabalhadas += parseFloat(ganho.horas_trabalhadas || 0);
-                    acc.valor_combustivel += parseFloat(ganho.valor_combustivel || 0);
-                    acc.quantidade_litros += parseFloat(ganho.quantidade_litros || 0);
-                    acc.total_dia += parseFloat(ganho.total_dia || 0);
-                    return acc;
-                }, { uber: 0, noventa_nove: 0, indrive: 0, outros: 0, kms_rodados: 0, horas_trabalhadas: 0, valor_combustivel: 0, quantidade_litros: 0, total_dia: 0 });
+  async function buscarGanhos() {
+    const lista = document.getElementById('listaDias');
+    const resumo = document.getElementById('resumo');
+    lista.innerHTML = '<div class="estado">Carregando ganhos…</div>';
+    try {
+      const ref = partesData(campoDia.value);
+      const resposta = await fetchComSenha(urlApi);
+      if (!resposta.ok) throw new Error('Erro ao buscar dados');
+      const todosOsGanhos = await resposta.json();
 
-                const htmlCards = ganhosDoMes.map(ganho => `
-                    <div class="ganho-card" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
-                        <p><strong>Data:</strong> ${new Date(ganho.dia).toLocaleDateString('pt-BR', { timeZone: 'UTC' })} (ID: ${ganho.id})</p>
-                        <p><strong>Faturamento:</strong><br>
-                            • Uber: R$ ${parseFloat(ganho.uber).toFixed(2)}<br>
-                            • 99: R$ ${parseFloat(ganho.noventa_nove).toFixed(2)}<br>
-                            • InDrive: R$ ${parseFloat(ganho.indrive).toFixed(2)}<br>
-                            • Outros: R$ ${parseFloat(ganho.outros).toFixed(2)}<br>
-                            <strong>Total do Dia:</strong> R$ ${parseFloat(ganho.total_dia).toFixed(2)}
-                        </p>
-                        <p><strong>Desempenho:</strong><br>
-                            • KMs Rodados: ${ganho.kms_rodados || 0} km <br>
-                            • Horas Trabalhadas: ${ganho.horas_trabalhadas || 0} h
-                        </p>
-                        <p><strong>Combustível:</strong><br>
-                            • Valor por Litro: R$ ${parseFloat(ganho.valor_litro).toFixed(3)}<br>
-                            • Quantidade: ${ganho.quantidade_litros || 0} L<br>
-                            • Total Gasto: R$ ${parseFloat(ganho.valor_combustivel).toFixed(2)}
-                        </p>
-                        ${ganho.obs ? `<p><strong>Obs:</strong> ${ganho.obs}</p>` : ''}
-                    </div>
-                `).join('');
+      const ganhosDoMes = todosOsGanhos
+        .filter(g => { const p = partesData(g.dia); return p.mes === ref.mes && p.ano === ref.ano; })
+        .sort((a, b) => String(a.dia).localeCompare(String(b.dia)));
 
-                const htmlResumo = `
-                    <div class="resumo-mes" style="background-color: #222328; border: 1px solid #fff; padding: 15px; border-radius: 16px;">
-                        <h3>Soma Total do Mês</h3>
-                        <p>
-                            <strong>Uber mes:</strong> R$ ${totais.uber.toFixed(2)}<br>
-                            <strong>99 mes:</strong> R$ ${totais.noventa_nove.toFixed(2)}<br>
-                            <strong>InDrive mes:</strong> R$ ${totais.indrive.toFixed(2)}<br>
-                            <strong>Outros mes:</strong> R$ ${totais.outros.toFixed(2)}<br>
-                            <strong>Faturamento total mes:</strong> R$ ${totais.total_dia.toFixed(2)}<br>
-                            <strong>KMs mes:</strong> ${totais.kms_rodados.toFixed(1)} km<br>
-                            <strong>Horas trabalhadas mes:</strong> ${totais.horas_trabalhadas.toFixed(1)} h<br>
-                            <strong>Combustível total mes:</strong> R$ ${totais.valor_combustivel.toFixed(2)}<br>
-                            <strong>Litros total mes:</strong> ${totais.quantidade_litros.toFixed(2)} L<br>
-                            <strong>Rendimento médio do carro:</strong> ${(totais.kms_rodados / totais.quantidade_litros).toFixed(2)} Km/L<br>
-                        </p>
-                    </div>
-                `;
+      const t = ganhosDoMes.reduce((acc, g) => {
+        for (const campo of ['uber','noventa_nove','indrive','outros','kms_rodados','horas_trabalhadas','valor_combustivel','quantidade_litros','total_dia'])
+          acc[campo] += parseFloat(g[campo] || 0);
+        return acc;
+      }, { uber:0, noventa_nove:0, indrive:0, outros:0, kms_rodados:0, horas_trabalhadas:0, valor_combustivel:0, quantidade_litros:0, total_dia:0 });
 
-                document.querySelector('main').innerHTML += htmlCards;
-                document.querySelector('section').innerHTML = htmlResumo;
+      const nomeMes = new Date(ref.ano, ref.mes, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('nomeMes').textContent = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1);
 
-            } catch (erro) {
-                console.error(erro);
-            }
-        }
+      const rendimento = t.quantidade_litros > 0 ? num(t.kms_rodados / t.quantidade_litros, 2) + ' km/L' : '—';
+      const porHora = t.horas_trabalhadas > 0 ? brl(t.total_dia / t.horas_trabalhadas) : '—';
+      const porKm = t.kms_rodados > 0 ? brl(t.total_dia / t.kms_rodados) : '—';
 
-    </script>
+      resumo.innerHTML = `
+        <div class="resumo-topo">
+          <div>
+            <h2>Faturamento do mês</h2>
+            <div class="total-mes">${brl(t.total_dia)}</div>
+          </div>
+          <div class="dias-trabalhados">${ganhosDoMes.length} dia(s) trabalhado(s) · ${num(t.horas_trabalhadas)} h · ${num(t.kms_rodados)} km</div>
+        </div>
+        <div class="metricas">
+          <div class="metrica"><div class="rotulo"><span class="ponto" style="background:#F4F5F7"></span>Uber</div><div class="valor">${brl(t.uber)}</div></div>
+          <div class="metrica"><div class="rotulo"><span class="ponto" style="background:var(--amarelo)"></span>99</div><div class="valor">${brl(t.noventa_nove)}</div></div>
+          <div class="metrica"><div class="rotulo"><span class="ponto" style="background:var(--verde)"></span>InDrive</div><div class="valor">${brl(t.indrive)}</div></div>
+          <div class="metrica"><div class="rotulo"><span class="ponto" style="background:var(--roxo)"></span>Outros</div><div class="valor">${brl(t.outros)}</div></div>
+          <div class="metrica"><div class="rotulo">Combustível</div><div class="valor">${brl(t.valor_combustivel)}</div><div class="detalhe">${num(t.quantidade_litros, 2)} L · ${rendimento}</div></div>
+          <div class="metrica"><div class="rotulo">Rendimento</div><div class="valor">${porHora}<span style="font-size:.85rem;color:var(--muted)">/h</span></div><div class="detalhe">${porKm} por km</div></div>
+        </div>`;
+
+      if (!ganhosDoMes.length) {
+        lista.innerHTML = '<div class="estado">Nenhum ganho registrado neste mês ainda.</div>';
+        return;
+      }
+
+      lista.innerHTML = ganhosDoMes.map(g => {
+        const p = partesData(g.dia);
+        const dataFmt = new Date(p.ano, p.mes, p.dia).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+        return `
+        <article class="ganho-card">
+          <div class="card-topo"><span class="card-data">${dataFmt}</span><span class="card-id">ID ${g.id}</span></div>
+          <div class="card-total">${brl(g.total_dia)}</div>
+          <div class="linhas">
+            <div class="linha"><span class="nome"><span class="ponto" style="background:#F4F5F7"></span>Uber</span><span>${brl(g.uber)}</span></div>
+            <div class="linha"><span class="nome"><span class="ponto" style="background:var(--amarelo)"></span>99</span><span>${brl(g.noventa_nove)}</span></div>
+            <div class="linha"><span class="nome"><span class="ponto" style="background:var(--verde)"></span>InDrive</span><span>${brl(g.indrive)}</span></div>
+            <div class="linha"><span class="nome"><span class="ponto" style="background:var(--roxo)"></span>Outros</span><span>${brl(g.outros)}</span></div>
+          </div>
+          <hr class="separador">
+          <div class="linhas">
+            <div class="linha"><span class="nome">KMs rodados</span><span>${num(g.kms_rodados)} km</span></div>
+            <div class="linha"><span class="nome">Horas trabalhadas</span><span>${num(g.horas_trabalhadas, 2)} h</span></div>
+            <div class="linha"><span class="nome">Combustível</span><span>${brl(g.valor_combustivel)}</span></div>
+            <div class="linha"><span class="nome">Quantidade</span><span>${num(g.quantidade_litros, 2)} L a ${brl(g.valor_litro)}/L</span></div>
+          </div>
+          ${g.obs ? `<div class="obs">${g.obs}</div>` : ''}
+        </article>`;
+      }).join('');
+    } catch (erro) {
+      console.error(erro);
+      lista.innerHTML = '<div class="estado erro">Não consegui carregar os ganhos. Confere a senha e tenta de novo.</div>';
+    }
+  }
+</script>
 </body>
 </html>
