@@ -1,5 +1,5 @@
 const { Pool } = require('pg');
-const {Senha} = "bruno@123";
+const Senha = "bruno@123";
 
 const headersCors = {
     'Access-Control-Allow-Origin': '*',
