@@ -270,6 +270,7 @@
     <div id="modalForm" class="modal">
         <div class="modal-content">
             <div class="modal-header"><h3>Cadastrar Ganho Diário</h3></div>
+            <p id="id-s"></p>
             <form id="meuFormulario" onsubmit="salvarGanhos(event)">
                 <div class="form-group"><label>Data:</label><input type="date" id="dia" required></div>
                 <div class="form-group"><label>Uber (R$):</label><input type="number" id="uber" step="0.01" value="0.00" data-calculo></div>
@@ -286,7 +287,8 @@
                 
                 <div class="form-actions">
                     <button type="button" class="btn-danger" onclick="fecharModal()">Cancelar</button>
-                    <button type="submit" class="btn-success">Salvar</button>
+                    <button type="button" class="btn-success"  id="editarButtom" onclick="editarCampo()" style="display: none;">Editar</button>
+                    <button type="submit" id="salvarButtom" class="btn-success">Salvar</button>
                 </div>
             </form>
         </div>
@@ -340,11 +342,36 @@
         }
 
         // --- Modal ---
-        function abrirModal() {
-            document.getElementById('meuFormulario').reset();
-            document.getElementById('dia').value = new Date().toISOString().split('T')[0];
-            document.getElementById('modalForm').style.display = 'block';
-            calcularValores();
+        function abrirModal(editId = null) {
+            if(!editId){
+                document.getElementById('meuFormulario').reset();
+                document.getElementById('dia').value = new Date().toISOString().split('T')[0];
+                document.getElementById('modalForm').style.display = 'block';
+                calcularValores();
+            }else{
+                document.getElementById('meuFormulario').reset();
+                document.getElementById('modalForm').style.display = 'block';
+                todosOsGanhos.forEach(item => {
+                    if(item.id === editId){
+                        document.getElementById('dia').value = item.dia.split('T')[0];
+                        document.getElementById('uber').value = item.uber || 0;
+                        document.getElementById('noventa_nove').value = item.noventa_nove || 0;
+                        document.getElementById('indrive').value = item.indrive || 0;
+                        document.getElementById('outros').value = item.outros || 0;
+                        document.getElementById('kms_rodados').value = item.kms_rodados || 0;
+                        document.getElementById('valor_litro').value = item.valor_litro || 0;
+                        document.getElementById('quantidade_litros').value = item.quantidade_litros || 0;
+                        document.getElementById('horas_trabalhadas').value = item.horas_trabalhadas || 0;
+                        document.getElementById('obs').value = item.obs || '';
+                        document.getElementById('id-s').innerHTML = "ID: " + (item.id || 0);
+                        document.getElementById('salvarButtom').style.display = 'none';
+                        document.getElementById('editarButtom').style.display = 'block';
+                        calcularValores();
+                        
+                    }
+                });
+                console.log('Função de edição ainda não implementada para o ID:', editId);
+            }
         }
 
         function fecharModal() {
@@ -607,6 +634,40 @@
             } catch (e) { 
                 alert("Erro de conexão."); 
             }
+        }
+        function editar(id){
+            abrirModal(id);
+        }
+
+        function editarCampo(){
+            const id = document.getElementById('id-s').innerText.replace('ID: ', '');
+            const dados = {
+                dia: document.getElementById('dia').value,
+                uber: pegarNumero('uber'),
+                noventa_nove: pegarNumero('noventa_nove'),
+                indrive: pegarNumero('indrive'),
+                outros: pegarNumero('outros'),
+                kms_rodados: pegarNumero('kms_rodados'),
+                valor_litro: pegarNumero('valor_litro'),
+                quantidade_litros: pegarNumero('quantidade_litros'),
+                horas_trabalhadas: pegarNumero('horas_trabalhadas'),
+                valor_combustivel: (pegarNumero('valor_litro') * pegarNumero('quantidade_litros')).toFixed(2),
+                total_dia: pegarNumero('total_dia'),
+                obs: document.getElementById('obs').value
+            };
+            fetch(urlApi, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, ...dados })
+            }).then(resp => {
+                if (resp.ok) {
+                    fecharModal();
+                    buscarGanhos();
+                    alert("Registro atualizado com sucesso.");
+                } else {
+                    alert("Erro ao atualizar no servidor.");
+                }
+            }).catch(() => alert("Erro de conexão."));
         }
 
         // --- Inicialização ---

@@ -110,6 +110,71 @@ module.exports = async (req, res) => {
 
         }
 
+        if(req.method === 'PUT'){
+            const {
+                id,
+                dia,
+                uber = 0,
+                noventa_nove = 0,
+                indrive = 0,
+                outros = 0,
+                kms_rodados = 0,
+                valor_combustivel = 0,
+                valor_litro = 0,
+                quantidade_litros = 0,
+                horas_trabalhadas = 0,
+                total_dia = 0,
+                obs = ""
+            } = req.body;
+
+            if (!id) {
+                return res.status(400).json({ error: 'ID é obrigatório.' });
+            }
+
+            const query = `
+                UPDATE faturamento_diario
+                SET
+                    dia = $2,
+                    uber = $3,
+                    noventa_nove = $4,
+                    indrive = $5,
+                    outros = $6,
+                    kms_rodados = $7,
+                    valor_combustivel = $8,
+                    valor_litro = $9,
+                    quantidade_litros = $10,
+                    horas_trabalhadas = $11,
+                    total_dia = $12,
+                    obs = $13
+                WHERE id = $1
+                RETURNING *
+            `;
+
+            const valores = [
+                id,
+                dia,
+                uber,
+                noventa_nove,
+                indrive,
+                outros,
+                kms_rodados,
+                valor_combustivel,
+                valor_litro,
+                quantidade_litros,
+                horas_trabalhadas,
+                total_dia,
+                obs || ""
+            ];
+
+            const { rows } = await pool.query(query, valores);
+
+            if (rows.length === 0) {
+                return res.status(404).json({ error: 'Registro não encontrado.' });
+            }
+
+            return res.status(200).json(rows[0]);
+        }
+
         return res.status(405).json({
             error: 'Método não permitido.'
         });
