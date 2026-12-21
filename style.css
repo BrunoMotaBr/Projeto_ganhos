@@ -2,7 +2,6 @@
 :root {
   --bg: #22242a;
   --card: #0369cf;
-  --card-2: #0369cf;
   --borda: #3d404c;
   --texto: #f4f5f7;
   --muted: #ffffff;
@@ -343,7 +342,6 @@ tr:nth-child(even) {
 /* ===== Termômetro ===== */
 .termometro-horizontal {
   --porcentagem: 0;
-  --matiz-cor: calc(var(--porcentagem) * 1.2);
   display: flex;
   align-items: center;
   width: 100%;
@@ -372,12 +370,12 @@ tr:nth-child(even) {
 }
 
 /* ===== Resumo do mês (resulmo_mes.html) ===== */
-.container {
+.pagina-resumo-mes .container {
   max-width: 1100px;
   margin: 0 auto;
 }
 
-header {
+.pagina-resumo-mes header {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -386,35 +384,35 @@ header {
   margin-bottom: 24px;
 }
 
-h1 {
+.pagina-resumo-mes h1 {
   font-size: 1.7rem;
   letter-spacing: -0.02em;
 }
 
-h1 span {
+.pagina-resumo-mes h1 span {
   color: var(--verde);
 }
 
-.subtitulo {
+.pagina-resumo-mes .subtitulo {
   color: var(--muted);
   margin-top: 4px;
   font-size: 0.95rem;
 }
 
-.campo-data {
+.pagina-resumo-mes .campo-data {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.campo-data label {
+.pagina-resumo-mes .campo-data label {
   font-size: 0.8rem;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-input[type="date"] {
+.pagina-resumo-mes input[type="date"] {
   appearance: none;
   -webkit-appearance: none;
   background: var(--card);
@@ -431,17 +429,17 @@ input[type="date"] {
   color-scheme: dark;
 }
 
-input[type="date"]:hover {
+.pagina-resumo-mes input[type="date"]:hover {
   border-color: #565b6b;
 }
 
-input[type="date"]:focus {
+.pagina-resumo-mes input[type="date"]:focus {
   outline: none;
   border-color: var(--verde);
   box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.15);
 }
 
-.resumo {
+.pagina-resumo-mes .resumo {
   background: linear-gradient(135deg, #0369cf, #01356a 55%);
   border: 1px solid var(--borda);
   border-radius: 20px;
@@ -449,7 +447,7 @@ input[type="date"]:focus {
   margin-bottom: 28px;
 }
 
-.resumo-topo {
+.pagina-resumo-mes .resumo-topo {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 32px;
@@ -458,7 +456,7 @@ input[type="date"]:focus {
   margin-bottom: 20px;
 }
 
-.resumo-topo h2 {
+.pagina-resumo-mes .resumo-topo h2 {
   font-size: 1rem;
   color: var(--muted);
   font-weight: 600;
@@ -466,7 +464,7 @@ input[type="date"]:focus {
   letter-spacing: 0.08em;
 }
 
-.total-mes {
+.pagina-resumo-mes .total-mes {
   font-size: 2.6rem;
   font-weight: 800;
   color: var(--verde);
@@ -474,25 +472,25 @@ input[type="date"]:focus {
   letter-spacing: -0.02em;
 }
 
-.dias-trabalhados {
+.pagina-resumo-mes .dias-trabalhados {
   color: var(--muted);
   font-size: 0.95rem;
 }
 
-.metricas {
+.pagina-resumo-mes .metricas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 
-.metrica {
+.pagina-resumo-mes .metrica {
   background: rgba(0, 0, 0, 0.22);
   border: 1px solid var(--borda);
   border-radius: 14px;
   padding: 14px;
 }
 
-.metrica .rotulo {
+.pagina-resumo-mes .metrica .rotulo {
   font-size: 0.75rem;
   color: var(--muted);
   text-transform: uppercase;
@@ -500,18 +498,18 @@ input[type="date"]:focus {
   margin-bottom: 6px;
 }
 
-.metrica .valor {
+.pagina-resumo-mes .metrica .valor {
   font-size: 1.25rem;
   font-weight: 700;
 }
 
-.metrica .detalhe {
+.pagina-resumo-mes .metrica .detalhe {
   font-size: 0.82rem;
   color: var(--muted);
   margin-top: 2px;
 }
 
-.ponto {
+.pagina-resumo-mes .ponto {
   display: inline-block;
   width: 9px;
   height: 9px;
@@ -520,18 +518,18 @@ input[type="date"]:focus {
   vertical-align: 1px;
 }
 
-.titulo-dias {
+.pagina-resumo-mes .titulo-dias {
   font-size: 1.15rem;
   margin-bottom: 14px;
 }
 
-main {
+.pagina-resumo-mes main {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
 }
 
-.ganho-card {
+.pagina-resumo-mes .ganho-card {
   background: var(--card);
   border: 1px solid var(--borda);
   border-radius: 16px;
@@ -541,69 +539,69 @@ main {
     border-color 0.15s;
 }
 
-.ganho-card:hover {
+.pagina-resumo-mes .ganho-card:hover {
   transform: translateY(-2px);
   border-color: #565b6b;
 }
 
-.card-topo {
+.pagina-resumo-mes .card-topo {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 14px;
 }
 
-.card-data {
+.pagina-resumo-mes .card-data {
   font-weight: 700;
   font-size: 1.05rem;
   text-transform: capitalize;
 }
 
-.card-id {
+.pagina-resumo-mes .card-id {
   color: var(--muted);
   font-size: 0.78rem;
 }
 
-.card-total {
+.pagina-resumo-mes .card-total {
   font-size: 1.7rem;
   font-weight: 800;
   color: var(--verde);
   margin-bottom: 14px;
 }
 
-.linhas {
+.pagina-resumo-mes .linhas {
   display: flex;
   flex-direction: column;
   gap: 7px;
   font-size: 0.93rem;
 }
 
-.linha {
+.pagina-resumo-mes .linha {
   display: flex;
   justify-content: space-between;
   gap: 12px;
 }
 
-.linha .nome {
+.pagina-resumo-mes .linha .nome {
   color: var(--muted);
 }
 
-.separador {
+.pagina-resumo-mes .separador {
   border: none;
   border-top: 1px dashed var(--borda);
   margin: 12px 0;
 }
 
-.obs {
+.pagina-resumo-mes .obs {
   margin-top: 12px;
-  background: var(--card-2);
+  background: var(--card);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 0.88rem;
   color: var(--muted);
 }
 
-.estado {
+.pagina-resumo-mes .estado {
   text-align: center;
   color: var(--muted);
   padding: 56px 16px;
@@ -612,17 +610,17 @@ main {
   grid-column: 1 / -1;
 }
 
-.estado.erro {
+.pagina-resumo-mes .estado.erro {
   color: var(--vermelho);
   border-color: rgba(255, 107, 107, 0.4);
 }
 
 @media (max-width: 560px) {
-  .total-mes {
+  .pagina-resumo-mes .total-mes {
     font-size: 2.1rem;
   }
 
-  h1 {
+  .pagina-resumo-mes h1 {
     font-size: 1.4rem;
   }
 }
